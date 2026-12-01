@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (homeSearchForm) {
       homeSearchForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        window.location.href = 'hootel-signin.html';
+        window.location.href = 'page/hootel-signin.html';
       });
     }
 
@@ -34,13 +34,13 @@ document.addEventListener('DOMContentLoaded', () => {
     landingActionButtons.forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        window.location.href = 'hootel-signin.html';
+        window.location.href = 'page/hootel-signin.html';
       });
     });
 
     // Navbar aktif mengikuti section saat di-scroll pada Landing Page
     const navBar = document.querySelector('.hootel-nav');
-    const homeNavLink = document.querySelector('.hootel-nav .nav-link[href="hootel-home.html"]');
+    const homeNavLink = document.querySelector('.hootel-nav .nav-link[href="index.html"]');
     const aboutNavLink = document.querySelector('.hootel-nav .nav-link[href="#about"]');
     const facilitiesNavLink = document.querySelector('.hootel-nav .nav-link[href="#facilities"]');
     const galleryNavLink = document.querySelector('.hootel-nav .nav-link[href="#gallery"]');
