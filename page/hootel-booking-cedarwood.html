@@ -36,6 +36,9 @@
     </header>
 
     <main class="content">
+      <a href="hootel-dashboard.html" class="btn-back-inline">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+      </a>
       <div class="detail">
 
         <div class="gallery">
@@ -53,23 +56,59 @@
           <p class="desc">Cedarwood Highland is a four-star rustic-modern hotel in Harmony Highlands, Pine Valley Regency. With 90 timber-clad rooms, a spa, a heated pool, and a fireside lounge, it offers a cool, soothing mountain escape</p>
         </section>
 
-        <aside class="summary">
-          <div class="top">
-            <div>
-              <p class="price">$150.00</p>
-              <p class="night">Total 3 night</p>
+        <aside class="summary" data-price="50" data-room="Exclusive Room">
+          <div id="bookingInputStep">
+            <div class="top">
+              <div>
+                <p class="price">$50.00</p>
+                <p class="night">per night · Exclusive Room</p>
+              </div>
+              <span class="badge badge-available">Available</span>
             </div>
-            <span class="badge badge-pending">Pending</span>
+            <form id="bookingInputForm" class="booking-input-form">
+              <div class="booking-field">
+                <label for="bookCheckin">Check-In</label>
+                <input type="date" id="bookCheckin" class="booking-input-control" required>
+              </div>
+              <div class="booking-field">
+                <label for="bookCheckout">Check-Out</label>
+                <input type="date" id="bookCheckout" class="booking-input-control" required>
+              </div>
+              <div class="booking-field">
+                <label for="bookGuests">Guest</label>
+                <div class="booking-guest-control">
+                  <button type="button" class="btn-counter btn-book-guest-minus">-</button>
+                  <span class="counter-val" id="bookGuestVal">2</span>
+                  <button type="button" class="btn-counter btn-book-guest-plus">+</button>
+                </div>
+                <input type="hidden" id="bookGuests" value="2">
+              </div>
+              <div class="total">
+                <span>Estimated (<span id="estNights">0</span> night)</span>
+                <strong id="estTotal">$0.00</strong>
+              </div>
+              <button type="submit" class="btn-teal btn-confirm-book">Confirm Book</button>
+            </form>
           </div>
-          <dl>
-            <div><dt>Booking-ID</dt><dd>Booking-ID</dd></div>
-            <div><dt>Check-In</dt><dd>May 15, 2026</dd></div>
-            <div><dt>Check-Out</dt><dd>May 18, 2026</dd></div>
-            <div><dt>Guest</dt><dd>2 Adults</dd></div>
-            <div><dt>Room</dt><dd>Exclusive Room</dd></div>
-          </dl>
-          <div class="total"><span>Total</span><strong>$150.00</strong></div>
-          <button type="button" class="btn-teal btn-confirm">Confirm Booking</button>
+
+          <div id="bookingDetailStep" style="display: none;">
+            <div class="top">
+              <div>
+                <p class="price detail-price">$150.00</p>
+                <p class="night detail-night">Total 3 night</p>
+              </div>
+              <span class="badge badge-pending">Pending</span>
+            </div>
+            <dl>
+              <div><dt>Booking-ID</dt><dd class="detail-booking-id">Booking-ID</dd></div>
+              <div><dt>Check-In</dt><dd class="detail-checkin">May 15, 2026</dd></div>
+              <div><dt>Check-Out</dt><dd class="detail-checkout">May 18, 2026</dd></div>
+              <div><dt>Guest</dt><dd class="detail-guest">2 Guests</dd></div>
+              <div><dt>Room</dt><dd class="detail-room">Exclusive Room</dd></div>
+            </dl>
+            <div class="total"><span>Total</span><strong class="detail-total">$150.00</strong></div>
+            <button type="button" class="btn-teal btn-confirm">Confirm Booking</button>
+          </div>
         </aside>
 
         <section class="facilities">

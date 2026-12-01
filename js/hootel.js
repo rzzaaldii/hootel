@@ -37,6 +37,44 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = 'hootel-signin.html';
       });
     });
+
+    // Navbar aktif mengikuti section saat di-scroll pada Landing Page
+    const navBar = document.querySelector('.hootel-nav');
+    const homeNavLink = document.querySelector('.hootel-nav .nav-link[href="hootel-home.html"]');
+    const aboutNavLink = document.querySelector('.hootel-nav .nav-link[href="#about"]');
+    const facilitiesNavLink = document.querySelector('.hootel-nav .nav-link[href="#facilities"]');
+    const galleryNavLink = document.querySelector('.hootel-nav .nav-link[href="#gallery"]');
+    const aboutSection = document.getElementById('about');
+    const facilitiesSection = document.getElementById('facilities');
+    const gallerySection = document.getElementById('gallery');
+
+    if (navBar && homeNavLink && aboutNavLink && facilitiesNavLink && galleryNavLink && aboutSection && facilitiesSection && gallerySection) {
+      const navLinks = [homeNavLink, aboutNavLink, facilitiesNavLink, galleryNavLink];
+      const setActiveNav = (targetLink) => {
+        navLinks.forEach(link => link.classList.remove('active'));
+        if (targetLink) targetLink.classList.add('active');
+      };
+
+      const updateActiveNavOnScroll = () => {
+        const navHeight = navBar.offsetHeight || 91;
+        const triggerLine = Math.max(navHeight + 100, window.innerHeight * 0.28);
+        const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 5);
+
+        if (atBottom || gallerySection.getBoundingClientRect().top <= triggerLine) {
+          setActiveNav(galleryNavLink);
+        } else if (facilitiesSection.getBoundingClientRect().top <= triggerLine) {
+          setActiveNav(facilitiesNavLink);
+        } else if (aboutSection.getBoundingClientRect().top <= triggerLine) {
+          setActiveNav(aboutNavLink);
+        } else {
+          setActiveNav(homeNavLink);
+        }
+      };
+
+      window.addEventListener('scroll', updateActiveNavOnScroll, { passive: true });
+      window.addEventListener('resize', updateActiveNavOnScroll, { passive: true });
+      updateActiveNavOnScroll();
+    }
   }
 
   // 3. Fade-in animation on scroll for Landing Page sections
@@ -421,5 +459,165 @@ document.addEventListener('DOMContentLoaded', () => {
         showDashboard();
       }
     });
+  }
+
+  // FITUR 5: PROSES INPUT BOOKING HOTEL -> DETAIL BOOKING
+  const summaryCard = document.querySelector('.detail .summary');
+  const bookingInputStep = document.getElementById('bookingInputStep');
+  const bookingDetailStep = document.getElementById('bookingDetailStep');
+  const bookingInputForm = document.getElementById('bookingInputForm');
+
+  if (summaryCard && bookingInputStep) {
+    const isFullBooked = summaryCard.dataset.fullBooked === 'true';
+    const pricePerNight = parseFloat(summaryCard.dataset.price || '0');
+    const roomName = summaryCard.dataset.room || 'Room';
+
+    const checkinInput = document.getElementById('bookCheckin');
+    const checkoutInput = document.getElementById('bookCheckout');
+    const guestHidden = document.getElementById('bookGuests');
+    const guestValEl = document.getElementById('bookGuestVal');
+    const btnGuestMinus = bookingInputStep.querySelector('.btn-book-guest-minus');
+    const btnGuestPlus = bookingInputStep.querySelector('.btn-book-guest-plus');
+    const estNightsEl = document.getElementById('estNights');
+    const estTotalEl = document.getElementById('estTotal');
+
+    const parseYMD = (str) => {
+      const parts = (str || '').split('-');
+      if (parts.length !== 3) return null;
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      const dt = new Date(y, m, d, 12, 0, 0);
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    };
+
+    const formatBookingDate = (str) => {
+      const dt = parseYMD(str);
+      if (!dt) return str;
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+
+    const calcNights = (inStr, outStr) => {
+      const d1 = parseYMD(inStr);
+      const d2 = parseYMD(outStr);
+      if (!d1 || !d2) return 0;
+      return Math.round((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24));
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const stepParam = params.get('step');
+    const paramCheckin = params.get('checkin');
+    const paramCheckout = params.get('checkout');
+    const paramGuests = parseInt(params.get('guests') || '2', 10);
+
+    // Jika berada pada tahap detail booking (hasil submit Confirm Book)
+    if (!isFullBooked && stepParam === 'detail' && bookingDetailStep && paramCheckin && paramCheckout) {
+      const nights = calcNights(paramCheckin, paramCheckout);
+      if (nights > 0) {
+        bookingInputStep.style.display = 'none';
+        bookingDetailStep.style.display = 'block';
+
+        const total = (nights * pricePerNight).toFixed(2);
+        const guestCount = Number.isNaN(paramGuests) || paramGuests < 1 ? 1 : paramGuests;
+        const bookingId = 'HTL-' + paramCheckin.replace(/-/g, '').slice(2) + guestCount;
+
+        const detailPrice = bookingDetailStep.querySelector('.detail-price');
+        const detailNight = bookingDetailStep.querySelector('.detail-night');
+        const detailId = bookingDetailStep.querySelector('.detail-booking-id');
+        const detailCheckin = bookingDetailStep.querySelector('.detail-checkin');
+        const detailCheckout = bookingDetailStep.querySelector('.detail-checkout');
+        const detailGuest = bookingDetailStep.querySelector('.detail-guest');
+        const detailRoom = bookingDetailStep.querySelector('.detail-room');
+        const detailTotal = bookingDetailStep.querySelector('.detail-total');
+
+        if (detailPrice) detailPrice.textContent = `$${total}`;
+        if (detailNight) detailNight.textContent = `Total ${nights} ${nights === 1 ? 'night' : 'nights'}`;
+        if (detailId) detailId.textContent = bookingId;
+        if (detailCheckin) detailCheckin.textContent = formatBookingDate(paramCheckin);
+        if (detailCheckout) detailCheckout.textContent = formatBookingDate(paramCheckout);
+        if (detailGuest) detailGuest.textContent = `${guestCount} ${guestCount === 1 ? 'Guest' : 'Guests'}`;
+        if (detailRoom) detailRoom.textContent = roomName;
+        if (detailTotal) detailTotal.textContent = `$${total}`;
+      }
+    }
+
+    // Jika hotel tersedia, aktifkan form input tanggal & guest
+    if (!isFullBooked && bookingInputForm && checkinInput && checkoutInput) {
+      const today = new Date();
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      checkinInput.min = todayStr;
+      checkoutInput.min = todayStr;
+
+      let guestCount = parseInt(guestHidden?.value || '2', 10) || 2;
+      const syncGuestUI = () => {
+        if (guestValEl) guestValEl.textContent = guestCount;
+        if (guestHidden) guestHidden.value = String(guestCount);
+        if (btnGuestMinus) {
+          btnGuestMinus.classList.toggle('disabled', guestCount <= 1);
+        }
+      };
+      syncGuestUI();
+
+      if (btnGuestMinus) {
+        btnGuestMinus.addEventListener('click', () => {
+          if (guestCount > 1) {
+            guestCount--;
+            syncGuestUI();
+          }
+        });
+      }
+
+      if (btnGuestPlus) {
+        btnGuestPlus.addEventListener('click', () => {
+          guestCount++;
+          syncGuestUI();
+        });
+      }
+
+      const updateEstimate = () => {
+        const nights = calcNights(checkinInput.value, checkoutInput.value);
+        if (nights > 0) {
+          if (estNightsEl) estNightsEl.textContent = String(nights);
+          if (estTotalEl) estTotalEl.textContent = `$${(nights * pricePerNight).toFixed(2)}`;
+          checkoutInput.setCustomValidity('');
+        } else {
+          if (estNightsEl) estNightsEl.textContent = '0';
+          if (estTotalEl) estTotalEl.textContent = '$0.00';
+        }
+      };
+
+      checkinInput.addEventListener('change', () => {
+        const dIn = parseYMD(checkinInput.value);
+        if (dIn) {
+          const nextDay = new Date(dIn.getTime() + 24 * 60 * 60 * 1000);
+          const nextStr = `${nextDay.getFullYear()}-${String(nextDay.getMonth() + 1).padStart(2, '0')}-${String(nextDay.getDate()).padStart(2, '0')}`;
+          checkoutInput.min = nextStr;
+          if (checkoutInput.value && calcNights(checkinInput.value, checkoutInput.value) <= 0) {
+            checkoutInput.value = '';
+          }
+        }
+        updateEstimate();
+      });
+
+      checkoutInput.addEventListener('change', updateEstimate);
+
+      bookingInputForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!checkinInput.value || !checkoutInput.value) {
+          bookingInputForm.reportValidity();
+          return;
+        }
+        const nights = calcNights(checkinInput.value, checkoutInput.value);
+        if (nights <= 0) {
+          checkoutInput.setCustomValidity('Check-out date must be after check-in date');
+          checkoutInput.reportValidity();
+          return;
+        }
+        checkoutInput.setCustomValidity('');
+        const baseUrl = window.location.href.split('?')[0];
+        const nextUrl = `${baseUrl}?step=detail&checkin=${encodeURIComponent(checkinInput.value)}&checkout=${encodeURIComponent(checkoutInput.value)}&guests=${encodeURIComponent(guestCount)}`;
+        window.location.href = nextUrl;
+      });
+    }
   }
 });

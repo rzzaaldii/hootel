@@ -36,6 +36,9 @@
     </header>
 
     <main class="content">
+      <a href="hootel-dashboard.html" class="btn-back-inline">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+      </a>
       <div class="detail">
 
         <div class="gallery">
@@ -53,23 +56,37 @@
           <p class="desc">Sunrise Harbor Hotel is a four-star bright contemporary hotel in Lantern Harbor, West Bay City. With harbor views, a seafood restaurant, a family pool, and a kids club, it is perfect for family getaways</p>
         </section>
 
-        <aside class="summary">
-          <div class="top">
-            <div>
-              <p class="price">$210.00</p>
-              <p class="night">Total 3 night</p>
+        <aside class="summary" data-price="70" data-room="Family Room" data-full-booked="true">
+          <div id="bookingInputStep">
+            <div class="top">
+              <div>
+                <p class="price">$70.00</p>
+                <p class="night">per night · Family Room</p>
+              </div>
+              <span class="badge badge-fullbooked">Full Booked</span>
             </div>
-            <span class="badge badge-pending">Pending</span>
+            <form id="bookingInputForm" class="booking-input-form">
+              <div class="booking-field">
+                <label for="bookCheckin">Check-In</label>
+                <input type="date" id="bookCheckin" class="booking-input-control" disabled>
+              </div>
+              <div class="booking-field">
+                <label for="bookCheckout">Check-Out</label>
+                <input type="date" id="bookCheckout" class="booking-input-control" disabled>
+              </div>
+              <div class="booking-field">
+                <label for="bookGuests">Guest</label>
+                <div class="booking-guest-control is-disabled">
+                  <button type="button" class="btn-counter btn-book-guest-minus" disabled>-</button>
+                  <span class="counter-val" id="bookGuestVal">2</span>
+                  <button type="button" class="btn-counter btn-book-guest-plus" disabled>+</button>
+                </div>
+                <input type="hidden" id="bookGuests" value="2">
+              </div>
+              <p class="fullbooked-note">All rooms at Sunrise Harbor Hotel are currently full booked.</p>
+              <button type="button" class="btn-teal btn-confirm-book" disabled>Confirm Book</button>
+            </form>
           </div>
-          <dl>
-            <div><dt>Booking-ID</dt><dd>Booking-ID</dd></div>
-            <div><dt>Check-In</dt><dd>May 15, 2026</dd></div>
-            <div><dt>Check-Out</dt><dd>May 18, 2026</dd></div>
-            <div><dt>Guest</dt><dd>2 Adults</dd></div>
-            <div><dt>Room</dt><dd>Family Room</dd></div>
-          </dl>
-          <div class="total"><span>Total</span><strong>$210.00</strong></div>
-          <button type="button" class="btn-teal btn-confirm">Confirm Booking</button>
         </aside>
 
         <section class="facilities">
